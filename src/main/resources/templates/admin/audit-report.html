@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير التدقيق — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/admin/audit}">سجل التدقيق</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>تقرير التدقيق</h1>
+    <p sec:authorize="hasAuthority('AUDITREPORTEXPORT')">
+        <a class="btn btn-ghost" th:href="@{/admin/audit/report/export?format=csv}">تصدير CSV</a>
+        <a class="btn btn-ghost" th:href="@{/admin/audit/report/export?format=xlsx}">تصدير Excel</a>
+        <a class="btn btn-ghost" th:href="@{/admin/audit/report/export?format=pdf}">تصدير PDF</a>
+    </p>
+    <table class="table" th:if="${not #maps.isEmpty(actionCounts)}">
+        <thead><tr><th>الإجراء</th><th>عدد العمليات</th></tr></thead>
+        <tbody>
+        <tr th:each="entry : ${actionCounts}">
+            <td th:text="${entry.key}">—</td>
+            <td th:text="${entry.value}">—</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#maps.isEmpty(actionCounts)}" class="hint">لا عمليات مسجلة بعد.</p>
+</main>
+</body>
+</html>

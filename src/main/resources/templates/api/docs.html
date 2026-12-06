@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توثيق API — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+    </nav>
+</header>
+<main class="container">
+    <h1>توثيق واجهة برمجة التطبيقات (API v1)</h1>
+    <p class="hint">المصادقة: HTTP Basic بحساب مستخدم عُدّة. التفويض: رموز الصلاحيات الـ81 نفسها.
+    الحد: 100 طلب في الدقيقة لكل مستخدم (بعدها 429). الأخطاء: جسم JSON موحد
+    <code dir="ltr">{"error":{"code":...,"message":...}}</code>.</p>
+    <p><a href="/api/v1/openapi.json">openapi.json (آلي)</a></p>
+    <table class="table">
+        <thead><tr><th>المسار</th><th>الطريقة</th><th>الصلاحية</th><th>الوصف</th></tr></thead>
+        <tbody>
+        <tr><td dir="ltr">/api/v1/assets</td><td>GET</td><td>ASSET_VIEW</td><td>قائمة الأصول (ترقيم page/size)</td></tr>
+        <tr><td dir="ltr">/api/v1/assets/{id}</td><td>GET</td><td>ASSET_VIEW</td><td>أصل واحد</td></tr>
+        <tr><td dir="ltr">/api/v1/assets</td><td>POST</td><td>ASSET_CREATE</td><td>إنشاء أصل — JSON: assetTag, name, categoryId, locationId…</td></tr>
+        <tr><td dir="ltr">/api/v1/assets/{id}/qr</td><td>GET</td><td>QR_VIEW</td><td>رمز QR للأصل + رابط PNG</td></tr>
+        <tr><td dir="ltr">/api/v1/borrowings</td><td>GET / POST</td><td>BORROWING_VIEW / CREATE</td><td>طلبات الاستعارة / طلب جديد</td></tr>
+        <tr><td dir="ltr">/api/v1/borrowings/{id}</td><td>GET</td><td>BORROWING_VIEW</td><td>طلب واحد (مع فحص الملكية)</td></tr>
+        <tr><td dir="ltr">/api/v1/borrowings/{id}/approve</td><td>POST</td><td>BORROWING_APPROVE</td><td>اعتماد طلب</td></tr>
+        <tr><td dir="ltr">/api/v1/borrowings/{id}/reject</td><td>POST</td><td>BORROWING_REJECT</td><td>رفض طلب — JSON: {"reason": "..."}</td></tr>
+        <tr><td dir="ltr">/api/v1/borrowings/{id}/cancel</td><td>POST</td><td>BORROWING_CANCEL</td><td>إلغاء طلب</td></tr>
+        <tr><td dir="ltr">/api/v1/borrowings/records/{id}/return</td><td>POST</td><td>BORROWING_RETURN</td><td>إرجاع — JSON: {"returnCondition": "GOOD", "notes": "..."}</td></tr>
+        <tr><td dir="ltr">/api/v1/maintenance</td><td>GET / POST</td><td>MAINTENANCE_VIEW / CREATE</td><td>بلاغات الصيانة / بلاغ جديد</td></tr>
+        <tr><td dir="ltr">/api/v1/maintenance/{id}</td><td>GET</td><td>MAINTENANCE_VIEW</td><td>بلاغ واحد (مع فحص الملكية)</td></tr>
+        <tr><td dir="ltr">/api/v1/maintenance/{id}/assign</td><td>POST</td><td>MAINTENANCE_ASSIGN</td><td>إسناد — JSON: {"technicianId": 1}</td></tr>
+        <tr><td dir="ltr">/api/v1/notifications</td><td>GET</td><td>NOTIFICATION_VIEW</td><td>إشعارات المستخدم + عدد غير المقروء</td></tr>
+        <tr><td dir="ltr">/api/v1/notifications/{id}/read</td><td>POST</td><td>NOTIFICATIONMARKREAD</td><td>تعليم إشعار كمقروء</td></tr>
+        <tr><td dir="ltr">/api/v1/inventories</td><td>GET</td><td>ASSET_VIEW</td><td>عمليات الجرد + ملخص كل عملية</td></tr>
+        <tr><td dir="ltr">/api/v1/inventories/{id}</td><td>GET</td><td>ASSET_VIEW</td><td>عملية جرد وبنودها</td></tr>
+        <tr><td dir="ltr">/api/v1/reports/{key}</td><td>GET</td><td>REPORTDASHBOARDVIEW</td><td>تقرير JSON — المفاتيح التسعة في ReportService</td></tr>
+        </tbody>
+    </table>
+    <h2>رموز الاستجابة</h2>
+    <p>200 نجاح · 201 أُنشئ · 400 مدخلات غير صحيحة · 401 بلا مصادقة · 403 بلا صلاحية · 404 غير موجود · 409 تعارض حالة · 429 تجاوز حد الطلبات · 500 خطأ داخلي.</p>
+</main>
+</body>
+</html>

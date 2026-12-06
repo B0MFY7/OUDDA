@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل سجل تدقيق — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/admin/audit}">سجل التدقيق</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>سجل تدقيق #<span th:text="${log.id}">—</span></h1>
+    <dl>
+        <dt>التاريخ</dt><dd th:text="${log.createdAt}">—</dd>
+        <dt>المنفذ</dt><dd th:text="${log.user != null ? log.user.name : '—'}">—</dd>
+        <dt>الإجراء</dt><dd th:text="${log.action}">—</dd>
+        <dt>نوع الكيان</dt><dd th:text="${log.entityType}">—</dd>
+        <dt>معرف الكيان</dt><dd th:text="${log.entityId}">—</dd>
+        <dt>الوصف</dt><dd th:text="${log.description}">—</dd>
+        <dt>القيم السابقة</dt><dd th:text="${log.oldValues}">—</dd>
+        <dt>القيم الجديدة</dt><dd th:text="${log.newValues}">—</dd>
+        <dt>النتيجة</dt><dd th:text="${log.result}">—</dd>
+        <dt>عنوان IP</dt><dd th:text="${log.ipAddress}">—</dd>
+    </dl>
+    <section>
+        <h2>ملاحظات التدقيق</h2>
+        <ul th:if="${not #lists.isEmpty(notes)}">
+            <li th:each="n : ${notes}">
+                <strong th:text="${n.author != null ? n.author.name : '—'}">—</strong>
+                (<span th:text="${n.createdAt}">—</span>):
+                <span th:text="${n.note}">—</span>
+            </li>
+        </ul>
+        <p th:if="${#lists.isEmpty(notes)}" class="hint">لا ملاحظات بعد.</p>
+        <form th:action="@{'/admin/audit/' + ${log.id} + '/notes'}" method="post" class="form"
+              sec:authorize="hasAuthority('AUDITNOTECREATE')">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>إضافة ملاحظة تدقيق
+                <textarea name="note" rows="3" required placeholder="ملاحظة المراجع على هذا السجل…"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">حفظ الملاحظة</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

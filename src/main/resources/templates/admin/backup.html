@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النسخ الاحتياطي — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/system-logs}" sec:authorize="hasAuthority('SYSTEMLOGVIEW')">سجلات النظام</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>النسخ الاحتياطي والاستعادة</h1>
+    <p class="hint">مدة الاحتفاظ: <span th:text="${retentionDays}">30</span> يوماً — اللقطات الأقدم تُحذف تلقائياً عند إنشاء لقطة جديدة. اللقطة JSON كاملة (بلا كلمات مرور نصية — المشفرة فقط).</p>
+    <form th:action="@{/admin/backup}" method="post" class="inline-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="btn btn-primary">إنشاء نسخة احتياطية الآن</button>
+    </form>
+    <table class="table" th:if="${not #lists.isEmpty(backups)}">
+        <thead><tr><th>الملف</th><th>الحجم (بايت)</th><th>التاريخ</th><th></th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${backups}">
+            <td th:text="${b.fileName()}">—</td>
+            <td th:text="${b.sizeBytes()}">—</td>
+            <td th:text="${b.createdAt()}">—</td>
+            <td><a th:href="@{'/admin/backup/download?file=' + ${b.fileName()}}">تنزيل</a></td>
+            <td>
+                <form th:action="@{/admin/backup/restore}" method="post" class="inline-form">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="file" th:value="${b.fileName()}">
+                    <input type="text" name="confirm" placeholder="اكتب «استعادة» للتأكيد" required>
+                    <button type="submit" class="btn btn-ghost">استعادة هذه النسخة</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(backups)}" class="hint">لا نسخ احتياطية بعد.</p>
+    <p class="hint"><strong>تنبيه:</strong> الاستعادة تستبدل البيانات الحالية كاملةً داخل معاملة واحدة — خذ نسخة احتياطية من الحالة الحالية أولاً.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات النظام — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/backup}" sec:authorize="hasAuthority('SYSTEMBACKUPMANAGE')">النسخ الاحتياطي</a>
+        <a th:href="@{/admin/system-logs}" sec:authorize="hasAuthority('SYSTEMLOGVIEW')">سجلات النظام</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>إعدادات النظام</h1>
+    <p class="hint">كل تغيير هنا يُسجَّل في سجل التدقيق (FR-215) مع القيمة السابقة والجديدة.</p>
+    <form th:action="@{/admin/settings}" method="post" class="form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <section th:each="section : ${sections}">
+            <h2 th:text="${section.key}">القسم</h2>
+            <div th:each="key : ${section.value}">
+                <label><span th:text="${labels.get(key)}">الإعداد</span>
+                    <input type="text" th:name="${key}" th:value="${values.get(key)}">
+                </label>
+            </div>
+        </section>
+        <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+    </form>
+</main>
+</body>
+</html>

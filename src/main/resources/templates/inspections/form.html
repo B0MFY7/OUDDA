@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فحص جديد — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>فحص جديد</h1>
+    <form th:action="@{/inspections}" method="post" th:object="${form}" class="form">
+        <label for="assetId">الأصل</label>
+        <select id="assetId" th:field="*{assetId}" required>
+            <option th:each="a : ${assets}" th:value="${a.id}" th:text="${a.name + ' — ' + a.assetTag}">الأصل</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('assetId')}" th:errors="*{assetId}"></p>
+        <label for="inspectionType">نوع الفحص</label>
+        <select id="inspectionType" th:field="*{inspectionType}" required>
+            <option value="CHECKOUT">قبل التسليم</option>
+            <option value="RETURN">عند الإرجاع</option>
+            <option value="ROUTINE">دوري</option>
+            <option value="POST_MAINTENANCE">بعد الصيانة</option>
+            <option value="DAMAGE">بسبب بلاغ عطل</option>
+        </select>
+        <label for="conditionStatus">الحالة المادية</label>
+        <select id="conditionStatus" th:field="*{conditionStatus}" required>
+            <option value="EXCELLENT">ممتازة</option>
+            <option value="GOOD">جيدة</option>
+            <option value="FAIR">مقبولة</option>
+            <option value="POOR">ضعيفة</option>
+            <option value="DAMAGED">تالفة</option>
+        </select>
+        <label for="result">نتيجة الفحص</label>
+        <select id="result" th:field="*{result}" required>
+            <option value="GOOD">سليم</option>
+            <option value="GOOD_WITH_NOTES">سليم مع ملاحظات</option>
+            <option value="NEEDS_MAINTENANCE">يحتاج إلى صيانة</option>
+            <option value="NOT_SUITABLE">غير صالح للاستخدام</option>
+            <option value="NEEDS_FURTHER_INSPECTION">يحتاج إلى فحص إضافي</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('result')}" th:errors="*{result}"></p>
+        <label for="notes">الملاحظات والعيوب والنواقص</label>
+        <textarea id="notes" th:field="*{notes}"></textarea>
+        <input type="hidden" th:field="*{borrowingRecordId}">
+        <input type="hidden" th:field="*{maintenanceRequestId}">
+        <button type="submit" class="btn btn-primary">تسجيل الفحص</button>
+    </form>
+    <p><a th:href="@{/inspections}">← عودة إلى الفحوصات</a></p>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

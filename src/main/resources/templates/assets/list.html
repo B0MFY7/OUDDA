@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأصول — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <div class="page-head">
+        <h1>الأصول</h1>
+        <a class="btn btn-primary" th:href="@{/assets/new}" sec:authorize="hasAuthority('ASSET_CREATE')">+ إضافة أصل</a>
+        <a class="btn btn-ghost" th:href="@{/assets/import}" sec:authorize="hasAuthority('ASSET_CREATE')">استيراد CSV</a>
+        <a class="btn btn-ghost" th:href="@{/assets/export?format=csv}" sec:authorize="hasAuthority('ASSET_EXPORT')">تصدير CSV</a>
+        <a class="btn btn-ghost" th:href="@{/assets/export?format=xlsx}" sec:authorize="hasAuthority('ASSET_EXPORT')">تصدير Excel</a>
+        <a class="btn btn-ghost" th:href="@{/assets/export?format=pdf}" sec:authorize="hasAuthority('ASSET_EXPORT')">تصدير PDF</a>
+    </div>
+    <p th:if="${assets.totalElements == 0}" class="hint">لا توجد أصول مسجلة بعد — أضف أول أصل من الزر أعلاه.</p>
+    <table th:if="${assets.totalElements > 0}" class="table">
+        <thead>
+        <tr>
+            <th>المعرف</th>
+            <th>الاسم</th>
+            <th>التصنيف</th>
+            <th>الموقع</th>
+            <th>الحالة</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="asset : ${assets.content}">
+            <td dir="ltr" th:text="${asset.assetTag}">OUD-000000</td>
+            <td th:text="${asset.name}">—</td>
+            <td th:text="${asset.category?.name}">—</td>
+            <td th:text="${asset.location?.name}">—</td>
+            <td th:text="${asset.status}">—</td>
+            <td><a th:href="@{/assets/{id}(id=${asset.id})}">عرض</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:if="${assets.totalPages > 1}" class="pager">
+        <a th:if="${assets.hasPrevious()}" th:href="@{/assets(page=${assets.number - 1})}">السابق</a>
+        <span th:text="'صفحة ' + (${assets.number} + 1) + ' من ' + ${assets.totalPages}">صفحة 1 من 1</span>
+        <a th:if="${assets.hasNext()}" th:href="@{/assets(page=${assets.number + 1})}">التالي</a>
+    </nav>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

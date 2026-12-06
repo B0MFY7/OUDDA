@@ -1,0 +1,148 @@
+/* عُدّة (OUDDA) — أنماط أساسية، عربية RTL، تجاوب مع الحاسوب والهاتف (NFR-035/037) */
+:root {
+    --ink: #1a1a1a;
+    --muted: #5b6470;
+    --line: #dfe3e8;
+    --surface: #ffffff;
+    --bg: #f4f6f8;
+    --accent: #1e3a8a;
+    --gold: #c6a15d;
+    --danger: #b3261e;
+    --ok: #166534;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: #111827;
+    color: #fff;
+}
+
+.brand { color: #fff; font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+.brand span { color: var(--gold); font-size: 0.9rem; }
+
+.mainnav { display: flex; gap: 1rem; }
+.mainnav a { color: #dbe2ea; text-decoration: none; }
+.mainnav a:hover { color: #fff; }
+
+.userbox { margin-inline-start: auto; display: flex; align-items: center; gap: 0.75rem; }
+.inline-form { display: inline; }
+
+.container { max-width: 1080px; margin: 0 auto; padding: 1.25rem; }
+.footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1.5rem 1rem; }
+
+h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+.subtitle { color: var(--muted); margin-top: 0; }
+.hint { color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+    color: inherit;
+}
+.card-num { font-size: 1.75rem; font-weight: 800; }
+.card-label { color: var(--muted); font-size: 0.9rem; }
+
+.btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: none;
+    text-align: center;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #16294f; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #8c1d17; }
+.btn-ghost { background: transparent; color: inherit; border-color: var(--line); }
+.btn-block { width: 100%; margin-top: 0.75rem; }
+
+.table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.table th, .table td { border: 1px solid var(--line); padding: 0.5rem 0.75rem; text-align: start; }
+.table th { background: #eef1f4; }
+
+.form { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; max-width: 640px; }
+.form label { font-weight: 700; margin-top: 0.5rem; }
+.form input, .form select, .form textarea {
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    width: 100%;
+}
+.form .btn { margin-top: 0.75rem; }
+
+.notice { background: #e6f4ea; color: var(--ok); border: 1px solid #b7dfc2; padding: 0.75rem; border-radius: 8px; }
+.error { background: #fdecea; color: var(--danger); border: 1px solid #f5c6c2; padding: 0.75rem; border-radius: 8px; }
+.field-error { color: var(--danger); font-size: 0.85rem; }
+
+.details { display: grid; grid-template-columns: 160px 1fr; gap: 0.5rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+.details dt { font-weight: 700; color: var(--muted); }
+.details dd { margin: 0; }
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+
+/* كلمة المرور المؤقتة — تُعرض مرة واحدة فقط للمدير (الدفعة 1) */
+.temp-password {
+    background: #fff8e1;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+}
+.temp-password code { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.1em; }
+
+/* مجموعات صلاحيات الدور (FR-019) */
+.perm-group { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; margin: 0.75rem 0; }
+.perm-group h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.perm-list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.perm-item { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.perm-item code { font-size: 0.85rem; }
+
+h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.login-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 2rem; width: 100%; max-width: 420px; }
+.login-card h1 span { color: var(--gold); }
+.login-card form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.login-card label { font-weight: 700; }
+.login-card input { font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+
+@media (max-width: 640px) {
+    .details { grid-template-columns: 1fr; }
+    .topbar { flex-wrap: wrap; }
+}
+
+/* صندوق البحث العام في لوحة التحكم (FR-216) — الدفعة 3 */
+.search-box { display: flex; gap: 0.5rem; margin: 1rem 0; }
+.search-box input[type="search"] { flex: 1; font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* مصغرات المرفقات (FR-054/222) — الدفعة 3: صور الأصول وملفات السجلات */
+.thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.thumb { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem; margin: 0; }
+.thumb img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; display: block; }
+.thumb figcaption { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.5rem; font-size: 0.9rem; overflow-wrap: anywhere; }

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل فحص — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>سجل فحص — <span th:text="${inspection.asset.name}">الأصل</span></h1>
+    <dl class="details" th:object="${inspection}">
+        <dt>الحالة</dt>
+        <dd th:text="*{statusLabel}">—</dd>
+        <dt>الأصل</dt>
+        <dd><a th:href="@{/assets/{id}(id=${inspection.asset.id})}" th:text="*{asset.name}">—</a>
+            <span class="hint" dir="ltr" th:text="*{asset.assetTag}"></span></dd>
+        <dt>نوع الفحص</dt>
+        <dd th:text="*{typeLabel}">—</dd>
+        <dt>نتيجة الفحص</dt>
+        <dd th:text="*{resultLabel}">—</dd>
+        <dt>الحالة المادية</dt>
+        <dd th:text="*{conditionStatus}">—</dd>
+        <dt>الفاحص</dt>
+        <dd th:text="*{inspectedBy?.name} ?: '—'">—</dd>
+        <dt>تاريخ الفحص</dt>
+        <dd th:text="*{inspectedAt}">—</dd>
+        <dt>الملاحظات</dt>
+        <dd th:text="*{notes} ?: '—'">—</dd>
+        <dt>المراجِع</dt>
+        <dd th:text="*{reviewedBy?.name} ?: '—'">—</dd>
+        <dt>وقت المراجعة</dt>
+        <dd th:text="*{reviewedAt} ?: '—'">—</dd>
+        <dt>ملاحظات المراجعة</dt>
+        <dd th:text="*{reviewNotes} ?: '—'">—</dd>
+    </dl>
+
+    <section th:if="${inspection.status.name() == 'DRAFT'}">
+        <p sec:authorize="hasAuthority('INSPECTION_UPDATE')">
+            <a class="btn btn-primary" th:href="@{/inspections/{id}/edit(id=${inspection.id})}">تعديل الفحص</a>
+        </p>
+        <form th:action="@{/inspections/{id}/submit(id=${inspection.id})}" method="post" class="inline-form"
+              sec:authorize="hasAuthority('INSPECTION_SUBMIT')">
+            <button type="submit" class="btn btn-primary">تقديم الفحص للمراجعة</button>
+        </form>
+    </section>
+    <section th:if="${inspection.status.name() == 'SUBMITTED'}" sec:authorize="hasAuthority('INSPECTION_REVIEW')">
+        <h2>مراجعة الفحص</h2>
+        <p class="hint">المراجعة تُحدّث حالة الأصل تبعاً للنتيجة (سليم ← متاح إن كان تحت الصيانة، غير صالح ← تالف، يحتاج صيانة ← تحت الصيانة).</p>
+        <form th:action="@{/inspections/{id}/review(id=${inspection.id})}" method="post" class="form">
+            <label for="reviewNotes">ملاحظات المراجعة</label>
+            <textarea id="reviewNotes" name="reviewNotes"></textarea>
+            <button type="submit" class="btn btn-primary">مراجعة الفحص</button>
+        </form>
+    </section>
+    <section th:if="${inspection.result != null and inspection.result.name() == 'NEEDS_MAINTENANCE'}"
+             sec:authorize="hasAuthority('MAINTENANCE_CREATE')">
+        <p><a class="btn btn-primary"
+              th:href="@{/maintenance/new(assetId=${inspection.asset.id})}">+ إنشاء بلاغ صيانة من نتيجة الفحص</a></p>
+    </section>
+
+    <!-- المرفقات (FR-222…228) — الدفعة 3 -->
+    <section>
+        <h2>المرفقات</h2>
+        <p th:if="${attachments.isEmpty()}" class="hint">لا مرفقات بعد.</p>
+        <div th:if="${!attachments.isEmpty()}" class="thumb-grid">
+            <figure th:each="att : ${attachments}" class="thumb">
+                <a th:if="${att.image}" th:href="@{/attachments/{id}/view(id=${att.id})}" target="_blank">
+                    <img th:src="@{/attachments/{id}/view(id=${att.id})}" th:alt="${att.fileName}">
+                </a>
+                <figcaption>
+                    <span th:text="${att.fileName}">اسم الملف</span>
+                    <span class="hint" th:text="${att.sizeLabel}">الحجم</span>
+                    <a th:if="${att.inlineViewable and !att.image}" th:href="@{/attachments/{id}/view(id=${att.id})}" target="_blank">عرض</a>
+                    <a th:href="@{/attachments/{id}/download(id=${att.id})}">تنزيل</a>
+                    <form th:if="${canUploadAttachment}" th:action="@{/attachments/{id}/delete(id=${att.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="returnTo" th:value="${attachmentReturnTo}">
+                        <button type="submit" class="btn btn-ghost">حذف</button>
+                    </form>
+                </figcaption>
+            </figure>
+        </div>
+        <form th:if="${canUploadAttachment}" th:action="@{/attachments}" method="post" enctype="multipart/form-data" class="form">
+            <input type="hidden" name="attachableType" th:value="${attachableType}">
+            <input type="hidden" name="attachableId" th:value="${attachableId}">
+            <input type="hidden" name="returnTo" th:value="${attachmentReturnTo}">
+            <div class="form-row">
+                <label for="attachment-file">رفع مرفق جديد</label>
+                <input id="attachment-file" name="file" type="file" required>
+                <p class="hint">الأنواع المسموحة: صور، PDF، مستندات، جداول، نصوص، ZIP — بحد أقصى 10 م.ب.</p>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">رفع</button>
+            </div>
+        </form>
+    </section>
+    <!-- سجل دورة حياة الأصل -->
+    <section th:if="${assetHistory != null}" sec:authorize="hasAuthority('HISTORY_VIEW')">
+        <h2>سجل دورة حياة الأصل</h2>
+        <p th:if="${assetHistory.isEmpty()}" class="hint">لا أحداث مسجلة بعد.</p>
+        <table th:if="${!assetHistory.isEmpty()}" class="table">
+            <thead><tr><th>الحدث</th><th>التفاصيل</th><th>المنفذ</th><th>التاريخ</th></tr></thead>
+            <tbody>
+            <tr th:each="ev : ${assetHistory}">
+                <td th:text="${ev.eventType}">—</td>
+                <td th:text="${ev.description}">—</td>
+                <td th:text="${ev.user?.name} ?: 'النظام'">—</td>
+                <td th:text="${ev.eventAt}">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p><a th:href="@{/inspections}">← عودة إلى الفحوصات</a></p>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

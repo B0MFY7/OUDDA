@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عملية جرد — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/inventories}">الجرد</a>
+        <a th:href="@{/qr/scan}" sec:authorize="hasAuthority('QR_SCAN')">مسح QR</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1 th:text="${inventory.name}">عملية الجرد</h1>
+    <p class="subtitle">
+        الحالة: <strong th:text="${T(com.oudda.service.InventoryService).statusLabel(inventory.status)}">—</strong>
+        · الموقع: <span th:text="${inventory.location != null ? inventory.location.name : 'كل المواقع'}">—</span>
+        · المسؤول: <span th:text="${inventory.responsible != null ? inventory.responsible.name : '—'}">—</span>
+    </p>
+    <p th:if="${inventory.results != null}" class="hint" th:text="${inventory.results}"></p>
+    <section>
+        <h2>ملخص الفروقات</h2>
+        <p>المتوقع: <strong th:text="${summary.expected()}">0</strong>
+           · موجود: <strong th:text="${summary.found()}">0</strong>
+           · مفقود: <strong th:text="${summary.missing()}">0</strong>
+           · مكتشف غير مسجّل: <strong th:text="${summary.discovered()}">0</strong></p>
+    </section>
+    <section th:if="${canExecute}">
+        <form th:if="${inventory.status.name() == 'DRAFT'}" th:action="@{'/inventories/' + ${inventory.id} + '/start'}" method="post" class="inline-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-primary">بدء الجرد</button>
+        </form>
+        <form th:if="${inventory.status.name() == 'IN_PROGRESS'}" th:action="@{'/inventories/' + ${inventory.id} + '/scan'}" method="post" class="form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>مسح رمز QR أو إدخال المعرف يدوياً
+                <input type="text" name="code" required autofocus placeholder="امسح الرمز أو اكتب المعرف (مثال: AST-001)">
+            </label>
+            <button type="submit" class="btn btn-primary">تسجيل النتيجة</button>
+        </form>
+        <form th:if="${inventory.status.name() == 'IN_PROGRESS'}" th:action="@{'/inventories/' + ${inventory.id} + '/complete'}" method="post" class="inline-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-primary">إكمال الجرد (المتوقَّع غير المسجَّل يُعلَّم مفقوداً)</button>
+        </form>
+    </section>
+    <section th:if="${canApprove and inventory.status.name() == 'COMPLETED'}">
+        <form th:action="@{'/inventories/' + ${inventory.id} + '/approve'}" method="post" class="inline-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-primary">اعتماد نتائج الجرد رسمياً</button>
+        </form>
+        <p class="hint">الاعتماد يثبّت النتائج النهائية (AT-087) — ولا يُغيَّر أي أصل تلقائياً.</p>
+    </section>
+    <section>
+        <h2>بنود الجرد</h2>
+        <table class="table" th:if="${not #lists.isEmpty(items)}">
+            <thead><tr><th>المعرف</th><th>الأصل</th><th>النتيجة</th><th>ملاحظات</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.asset != null ? item.asset.assetTag : '—'}">—</td>
+                <td><a th:if="${item.asset != null}" th:href="@{'/assets/' + ${item.asset.id}}" th:text="${item.asset.name}">—</a></td>
+                <td th:text="${T(com.oudda.service.InventoryService).resultLabel(item.result)}">—</td>
+                <td th:text="${item.notes}">—</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(items)}" class="hint">لا بنود مسجلة بعد — ابدأ الجرد ثم امسح رموز الأصول.</p>
+    </section>
+    <section th:if="${inventory.status.name() == 'IN_PROGRESS' and canExecute}">
+        <h2>تعليم أصل متوقَّع مفقوداً</h2>
+        <form th:action="@{'/inventories/' + ${inventory.id} + '/mark-missing'}" method="post" class="form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>الأصل المتوقَّع
+                <select name="assetId" required>
+                    <option th:each="asset : ${expected}" th:value="${asset.id}"
+                            th:text="${asset.assetTag + ' — ' + asset.name}">الأصل</option>
+                </select>
+            </label>
+            <label>ملاحظات <input type="text" name="notes"></label>
+            <button type="submit" class="btn btn-primary">تعليم مفقوداً</button>
+        </form>
+    </section>
+    <p>
+        <a class="btn btn-ghost" th:href="@{'/inventories/' + ${inventory.id} + '/export?format=csv'}" sec:authorize="hasAuthority('REPORT_EXPORT')">تصدير الفروقات CSV</a>
+        <a class="btn btn-ghost" th:href="@{'/inventories/' + ${inventory.id} + '/export?format=xlsx'}" sec:authorize="hasAuthority('REPORT_EXPORT')">تصدير الفروقات Excel</a>
+        <a class="btn btn-ghost" th:href="@{'/inventories/' + ${inventory.id} + '/export?format=pdf'}" sec:authorize="hasAuthority('REPORT_EXPORT')">تصدير الفروقات PDF</a>
+    </p>
+</main>
+</body>
+</html>

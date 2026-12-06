@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسح رمز QR — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/inventories}">الجرد</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>مسح رمز QR</h1>
+    <p class="hint">وجّه قارئ الرموز/الكاميرا إلى الحقل أدناه، أو اكتب معرف الأصل يدوياً (NFR-041: بديل يدوي للمسح).</p>
+    <form th:action="@{/qr/scan}" method="post" class="form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>الرمز أو المعرف
+            <input type="text" name="code" required autofocus placeholder="OUDDA:AST-001 أو AST-001">
+        </label>
+        <button type="submit" class="btn btn-primary">فتح صفحة الأصل</button>
+    </form>
+</main>
+</body>
+</html>

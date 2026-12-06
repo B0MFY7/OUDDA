@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استيراد الأصول — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/assets}">الأصول</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>استيراد الأصول من CSV</h1>
+    <p class="hint">سطر الترويسة الإلزامي: <code dir="ltr">assetTag,name,category,location,serialNumber,model,manufacturer,purchaseDate,cost</code>
+    — التواريخ بصيغة yyyy-MM-dd. التصنيف يجب أن يوجد مسبقاً بالاسم، والموقع اختياري ويجب أن يوجد بالاسم إن ذُكر.</p>
+    <form th:action="@{/assets/import}" method="post" enctype="multipart/form-data" class="form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>ملف CSV <input type="file" name="file" accept=".csv" required></label>
+        <label>الوضع
+            <select name="mode">
+                <option value="preview">فحص فقط (بلا حفظ)</option>
+                <option value="import">استيراد الصفوف الصالحة</option>
+            </select>
+        </label>
+        <button type="submit" class="btn btn-primary">تنفيذ</button>
+        <a class="btn btn-ghost" th:href="@{/assets}">إلغاء</a>
+    </form>
+</main>
+</body>
+</html>

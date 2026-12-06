@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلب استعارة — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>طلب استعارة — <span th:text="${request.asset.name}">الأصل</span></h1>
+    <dl class="details" th:object="${request}">
+        <dt>الحالة</dt>
+        <dd th:text="*{statusLabel}">—</dd>
+        <dt>الأصل</dt>
+        <dd><a th:href="@{/assets/{id}(id=${request.asset.id})}" th:text="*{asset.name}">—</a>
+            <span class="hint" dir="ltr" th:text="*{asset.assetTag}"></span></dd>
+        <dt>المستعير</dt>
+        <dd th:text="*{requester.name}">—</dd>
+        <dt>الغرض</dt>
+        <dd th:text="*{purpose}">—</dd>
+        <dt>تاريخ الطلب</dt>
+        <dd th:text="*{requestDate}">—</dd>
+        <dt>تاريخ الاستلام</dt>
+        <dd th:text="*{startDate}">—</dd>
+        <dt>موعد الإرجاع المتوقع</dt>
+        <dd th:text="*{dueDate}">—</dd>
+        <dt>صاحب القرار</dt>
+        <dd th:text="*{approvedBy?.name} ?: '—'">—</dd>
+        <dt>وقت القرار</dt>
+        <dd th:text="*{decidedAt} ?: '—'">—</dd>
+        <dt>سبب الرفض</dt>
+        <dd th:text="*{rejectionReason} ?: '—'">—</dd>
+        <dt>ملاحظات</dt>
+        <dd th:text="*{notes} ?: '—'">—</dd>
+    </dl>
+
+    <!-- قرارات الطلب المعلّق -->
+    <section th:if="${request.status.name() == 'PENDING'}">
+        <h2>مراجعة الطلب</h2>
+        <div sec:authorize="hasAuthority('BORROWING_APPROVE')">
+            <form th:action="@{/borrowings/{id}/approve(id=${request.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-primary">اعتماد الطلب</button>
+            </form>
+            <form th:action="@{/borrowings/{id}/reject(id=${request.id})}" method="post" class="inline-form">
+                <input name="reason" placeholder="سبب الرفض (إلزامي)" required>
+                <button type="submit" class="btn btn-danger">رفض الطلب</button>
+            </form>
+        </div>
+        <p sec:authorize="hasAuthority('BORROWING_CREATE')">
+            <a class="btn btn-primary" th:href="@{/borrowings/{id}/edit(id=${request.id})}">تعديل الطلب</a>
+        </p>
+    </section>
+    <section th:if="${request.status.name() == 'PENDING' or request.status.name() == 'APPROVED'}"
+             sec:authorize="hasAuthority('BORROWING_CANCEL')">
+        <form th:action="@{/borrowings/{id}/cancel(id=${request.id})}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-danger">إلغاء الطلب</button>
+        </form>
+    </section>
+
+    <!-- التسليم -->
+    <section th:if="${request.status.name() == 'APPROVED' and record == null}"
+             sec:authorize="hasAuthority('BORROWING_ISSUE')">
+        <h2>تسليم الأصل</h2>
+        <form th:action="@{/borrowings/{id}/issue(id=${request.id})}" method="post" class="form">
+            <label for="checkoutCondition">الحالة عند التسليم</label>
+            <select id="checkoutCondition" name="checkoutCondition">
+                <option value="GOOD">سليمة</option>
+                <option value="WITH_NOTES">مع ملاحظات</option>
+                <option value="DAMAGED">مع تلف</option>
+                <option value="MISSING_ACCESSORIES">نقص ملحقات</option>
+            </select>
+            <label for="issueNotes">ملاحظات التسليم</label>
+            <textarea id="issueNotes" name="notes"></textarea>
+            <button type="submit" class="btn btn-primary">تسليم الأصل للمستعير</button>
+        </form>
+    </section>
+
+    <!-- سجل الإعارة -->
+    <section th:if="${record != null}">
+        <h2>سجل الإعارة</h2>
+        <dl class="details" th:object="${record}">
+            <dt>الحالة</dt>
+            <dd><span th:text="*{statusLabel}">—</span>
+                <span th:if="*{overdue}" class="error"> — متأخر عن موعد الإرجاع</span></dd>
+            <dt>المستعير</dt>
+            <dd th:text="*{borrower.name}">—</dd>
+            <dt>المسلِّم</dt>
+            <dd th:text="*{issuedBy?.name} ?: '—'">—</dd>
+            <dt>تاريخ التسليم</dt>
+            <dd th:text="*{borrowedAt}">—</dd>
+            <dt>موعد الإرجاع المتوقع</dt>
+            <dd th:text="*{dueAt}">—</dd>
+            <dt>الحالة عند التسليم</dt>
+            <dd th:text="*{checkoutCondition} ?: '—'">—</dd>
+            <dt>تاريخ الإرجاع الفعلي</dt>
+            <dd th:text="*{returnedAt} ?: '—'">—</dd>
+            <dt>نتيجة الإرجاع</dt>
+            <dd th:text="*{returnConditionLabel}">—</dd>
+            <dt>المستلِم</dt>
+            <dd th:text="*{receivedBy?.name} ?: '—'">—</dd>
+            <dt>ملاحظات</dt>
+            <dd th:text="*{notes} ?: '—'">—</dd>
+        </dl>
+        <!-- الإرجاع -->
+        <div th:if="${record.status.name() == 'ACTIVE'}" sec:authorize="hasAuthority('BORROWING_RETURN')">
+            <h3>تسجيل الإرجاع</h3>
+            <form th:action="@{/borrowings/records/{id}/return(id=${record.id})}" method="post" class="form">
+                <label for="returnCondition">نتيجة الإرجاع</label>
+                <select id="returnCondition" name="returnCondition" required>
+                    <option value="GOOD">إرجاع سليم</option>
+                    <option value="WITH_NOTES">إرجاع مع ملاحظات</option>
+                    <option value="DAMAGED">إرجاع مع تلف</option>
+                    <option value="MISSING_ACCESSORIES">إرجاع مع نقص في الملحقات</option>
+                    <option value="NEEDS_INSPECTION">يحتاج إلى فحص فني</option>
+                </select>
+                <label for="returnNotes">ملاحظات الإرجاع</label>
+                <textarea id="returnNotes" name="notes"></textarea>
+                <button type="submit" class="btn btn-primary">تسجيل الإرجاع</button>
+            </form>
+        </div>
+        <!-- التمديد -->
+        <div th:if="${record.status.name() == 'ACTIVE'}" sec:authorize="hasAuthority('BORROWING_EXTEND')">
+            <h3>طلب تمديد الإعارة</h3>
+            <form th:action="@{/borrowings/records/{id}/extensions(id=${record.id})}" method="post" class="form">
+                <label for="newDueDate">موعد الإرجاع الجديد</label>
+                <input id="newDueDate" name="newDueDate" type="date" required>
+                <label for="extReason">سبب التمديد</label>
+                <textarea id="extReason" name="reason"></textarea>
+                <button type="submit" class="btn btn-primary">تقديم طلب التمديد</button>
+            </form>
+        </div>
+        <!-- طلبات التمديد -->
+        <div th:if="${!extensions.isEmpty()}">
+            <h3>طلبات التمديد</h3>
+            <table class="table">
+                <thead><tr><th>المقدِّم</th><th>الموعد الجديد</th><th>السبب</th><th>الحالة</th><th>القرار</th></tr></thead>
+                <tbody>
+                <tr th:each="ext : ${extensions}">
+                    <td th:text="${ext.requestedBy?.name}">—</td>
+                    <td th:text="${ext.requestedDueAt}">—</td>
+                    <td th:text="${ext.reason} ?: '—'">—</td>
+                    <td th:text="${ext.statusLabel}">—</td>
+                    <td>
+                        <span th:if="${ext.status.name() == 'PENDING'}"
+                              sec:authorize="hasAuthority('BORROWING_EXTEND') and hasAuthority('BORROWING_APPROVE')">
+                            <form th:action="@{/borrowings/extensions/{id}/decide(id=${ext.id})}" method="post" class="inline-form">
+                                <input type="hidden" name="approve" value="true">
+                                <button type="submit" class="btn btn-primary">اعتماد</button>
+                            </form>
+                            <form th:action="@{/borrowings/extensions/{id}/decide(id=${ext.id})}" method="post" class="inline-form">
+                                <input type="hidden" name="approve" value="false">
+                                <input name="rejectionReason" placeholder="سبب الرفض (إلزامي)" required>
+                                <button type="submit" class="btn btn-danger">رفض</button>
+                            </form>
+                        </span>
+                        <span th:if="${ext.status.name() != 'PENDING'}" th:text="${ext.decidedBy?.name} ?: '—'">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- المرفقات (FR-222…228) — الدفعة 3 -->
+    <section>
+        <h2>المرفقات</h2>
+        <p th:if="${attachments.isEmpty()}" class="hint">لا مرفقات بعد.</p>
+        <div th:if="${!attachments.isEmpty()}" class="thumb-grid">
+            <figure th:each="att : ${attachments}" class="thumb">
+                <a th:if="${att.image}" th:href="@{/attachments/{id}/view(id=${att.id})}" target="_blank">
+                    <img th:src="@{/attachments/{id}/view(id=${att.id})}" th:alt="${att.fileName}">
+                </a>
+                <figcaption>
+                    <span th:text="${att.fileName}">اسم الملف</span>
+                    <span class="hint" th:text="${att.sizeLabel}">الحجم</span>
+                    <a th:if="${att.inlineViewable and !att.image}" th:href="@{/attachments/{id}/view(id=${att.id})}" target="_blank">عرض</a>
+                    <a th:href="@{/attachments/{id}/download(id=${att.id})}">تنزيل</a>
+                    <form th:if="${canUploadAttachment}" th:action="@{/attachments/{id}/delete(id=${att.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="returnTo" th:value="${attachmentReturnTo}">
+                        <button type="submit" class="btn btn-ghost">حذف</button>
+                    </form>
+                </figcaption>
+            </figure>
+        </div>
+        <form th:if="${canUploadAttachment}" th:action="@{/attachments}" method="post" enctype="multipart/form-data" class="form">
+            <input type="hidden" name="attachableType" th:value="${attachableType}">
+            <input type="hidden" name="attachableId" th:value="${attachableId}">
+            <input type="hidden" name="returnTo" th:value="${attachmentReturnTo}">
+            <div class="form-row">
+                <label for="attachment-file">رفع مرفق جديد</label>
+                <input id="attachment-file" name="file" type="file" required>
+                <p class="hint">الأنواع المسموحة: صور، PDF، مستندات، جداول، نصوص، ZIP — بحد أقصى 10 م.ب.</p>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">رفع</button>
+            </div>
+        </form>
+    </section>
+    <!-- سجل دورة حياة الأصل -->
+    <section th:if="${assetHistory != null}" sec:authorize="hasAuthority('HISTORY_VIEW')">
+        <h2>سجل دورة حياة الأصل</h2>
+        <p th:if="${assetHistory.isEmpty()}" class="hint">لا أحداث مسجلة بعد.</p>
+        <table th:if="${!assetHistory.isEmpty()}" class="table">
+            <thead><tr><th>الحدث</th><th>التفاصيل</th><th>المنفذ</th><th>التاريخ</th></tr></thead>
+            <tbody>
+            <tr th:each="ev : ${assetHistory}">
+                <td th:text="${ev.eventType}">—</td>
+                <td th:text="${ev.description}">—</td>
+                <td th:text="${ev.user?.name} ?: 'النظام'">—</td>
+                <td th:text="${ev.eventAt}">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p><a th:href="@{/borrowings}">← عودة إلى طلبات الاستعارة</a></p>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

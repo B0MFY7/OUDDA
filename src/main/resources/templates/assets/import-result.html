@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتيجة الاستيراد — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/assets}">الأصول</a>
+        <a th:href="@{/assets/import}">استيراد آخر</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>نتيجة الاستيراد (<span th:text="${mode == 'import' ? 'استيراد فعلي' : 'فحص فقط'}">—</span>)</h1>
+    <p>الإجمالي: <strong th:text="${report.total()}">0</strong>
+       · ناجح: <strong th:text="${report.imported()}">0</strong>
+       · مرفوض: <strong th:text="${report.rejected()}">0</strong></p>
+    <table class="table" th:if="${not #lists.isEmpty(report.rows())}">
+        <thead><tr><th>السطر</th><th>المعرف</th><th>النتيجة</th><th>التفاصيل</th></tr></thead>
+        <tbody>
+        <tr th:each="row : ${report.rows()}">
+            <td th:text="${row.line()}">—</td>
+            <td th:text="${row.assetTag()}">—</td>
+            <td th:text="${row.ok() ? 'ناجح' : 'مرفوض'}">—</td>
+            <td th:text="${row.message()}">—</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${mode == 'preview' and report.imported() > 0}" class="hint">الصفوف الصالحة جاهزة — أعد رفع الملف نفسه بوضع «استيراد الصفوف الصالحة» لحفظها.</p>
+    <p><a th:href="@{/assets}">عودة إلى الأصول</a></p>
+</main>
+</body>
+</html>

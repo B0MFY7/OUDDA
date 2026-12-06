@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>لوحة التحكم</h1>
+    <p class="subtitle">
+        <span th:text="${dash.userName}">المستخدم</span>
+        <span th:each="roleName, iter : ${dash.roleNames}">
+            <span th:text="' — ' + ${roleName}">— الدور</span>
+        </span>
+    </p>
+    <p th:if="${dash.unreadNotifications > 0}" class="hint">
+        لديك <span th:text="${dash.unreadNotifications}">0</span> إشعار غير مقروء.
+    </p>
+
+    <!-- البحث العام (FR-216) — الدفعة 3: صندوق واحد يبحث في كل ما تسمح به صلاحياتك -->
+    <form th:action="@{/search}" method="get" class="search-box" role="search">
+        <label class="sr-only" for="global-search">بحث عام</label>
+        <input id="global-search" name="q" type="search" minlength="2" required
+               placeholder="ابحث عن أصل، طلب، بلاغ، مستخدم…">
+        <button type="submit" class="btn btn-primary">بحث</button>
+    </form>
+
+    <!-- إحصائيات الأصول — للأدوار التي تملك تقارير الأصول (FR-029…FR-035) -->
+    <section th:if="${dash.showAssetStats}">
+        <h2>حالة الأصول</h2>
+        <div class="cards">
+            <a class="card" th:href="@{/assets}">
+                <span class="card-num" th:text="${dash.stats.totalAssets}">0</span>
+                <span class="card-label">إجمالي الأصول</span>
+            </a>
+            <a class="card" th:href="@{/assets}">
+                <span class="card-num" th:text="${dash.stats.availableAssets}">0</span>
+                <span class="card-label">متاحة</span>
+            </a>
+            <a class="card" th:href="@{/assets}">
+                <span class="card-num" th:text="${dash.stats.borrowedAssets}">0</span>
+                <span class="card-label">مستعارة</span>
+            </a>
+            <a class="card" th:href="@{/assets}">
+                <span class="card-num" th:text="${dash.stats.maintenanceAssets}">0</span>
+                <span class="card-label">تحت الصيانة</span>
+            </a>
+            <a class="card" th:href="@{/assets}">
+                <span class="card-num" th:text="${dash.stats.damagedAssets}">0</span>
+                <span class="card-label">تالفة</span>
+            </a>
+            <a class="card" th:href="@{/assets}">
+                <span class="card-num" th:text="${dash.stats.retiredAssets}">0</span>
+                <span class="card-label">خارج الخدمة</span>
+            </a>
+            <div class="card">
+                <span class="card-num" th:text="${dash.stats.activeBorrowings}">0</span>
+                <span class="card-label">إعارات نشطة</span>
+            </div>
+            <div class="card">
+                <span class="card-num" th:text="${dash.categoryCount}">0</span>
+                <span class="card-label">التصنيفات</span>
+            </div>
+            <div class="card">
+                <span class="card-num" th:text="${dash.locationCount}">0</span>
+                <span class="card-label">المواقع</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- عدّادات الإدارة — لمدير النظام ومدير المؤسسة -->
+    <section th:if="${dash.showAdminCounts}">
+        <h2>الإدارة</h2>
+        <div class="cards">
+            <a class="card" th:href="@{/admin/users}">
+                <span class="card-num" th:text="${dash.userCount}">0</span>
+                <span class="card-label">المستخدمون</span>
+            </a>
+            <a class="card" th:href="@{/admin/roles}">
+                <span class="card-num" th:text="${dash.roleCount}">0</span>
+                <span class="card-label">الأدوار</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- طلبات معلّقة بانتظار الاعتماد — للمعتمِد ومدير المؤسسة (FR-036) -->
+    <section th:if="${dash.showPendingRequests}">
+        <h2>طلبات استعارة معلّقة (<span th:text="${dash.pendingRequestCount}">0</span>)</h2>
+        <p th:if="${dash.pendingRequests.isEmpty()}" class="hint">لا توجد طلبات معلّقة حالياً.</p>
+        <table th:if="${!dash.pendingRequests.isEmpty()}" class="table">
+            <thead><tr><th>الأصل</th><th>المستعير</th><th>موعد الإرجاع</th><th>الحالة</th></tr></thead>
+            <tbody>
+            <tr th:each="req : ${dash.pendingRequests}">
+                <td><a th:href="@{/borrowings/{id}(id=${req.id})}" th:text="${req.assetName}">الأصل</a>
+                    <span class="hint" dir="ltr" th:text="${req.assetTag}"></span></td>
+                <td th:text="${req.requesterName}">—</td>
+                <td th:text="${req.dueDate}">—</td>
+                <td>معلّق</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- طلبات معتمدة بانتظار التسليم — لأمين المستودع (FR-036) -->
+    <section th:if="${dash.showApprovedAwaitingIssue}">
+        <h2>طلبات معتمدة بانتظار التسليم</h2>
+        <p th:if="${dash.approvedRequests.isEmpty()}" class="hint">لا توجد طلبات معتمدة بانتظار التسليم حالياً.</p>
+        <table th:if="${!dash.approvedRequests.isEmpty()}" class="table">
+            <thead><tr><th>الأصل</th><th>المستعير</th><th>موعد الإرجاع</th><th>الحالة</th></tr></thead>
+            <tbody>
+            <tr th:each="req : ${dash.approvedRequests}">
+                <td><a th:href="@{/borrowings/{id}(id=${req.id})}" th:text="${req.assetName}">الأصل</a>
+                    <span class="hint" dir="ltr" th:text="${req.assetTag}"></span></td>
+                <td th:text="${req.requesterName}">—</td>
+                <td th:text="${req.dueDate}">—</td>
+                <td>معتمد</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- طلباتي — للموظف/المستعير (FR-036) -->
+    <section th:if="${dash.showMyRequests}">
+        <h2>طلباتي</h2>
+        <p th:if="${dash.myRequests.isEmpty()}" class="hint">لم تقدّم أي طلب استعارة بعد — تصفح <a th:href="@{/assets}">الأصول</a>.</p>
+        <table th:if="${!dash.myRequests.isEmpty()}" class="table">
+            <thead><tr><th>الأصل</th><th>موعد الإرجاع</th><th>الحالة</th></tr></thead>
+            <tbody>
+            <tr th:each="req : ${dash.myRequests}">
+                <td><a th:href="@{/borrowings/{id}(id=${req.id})}" th:text="${req.assetName}">الأصل</a>
+                    <span class="hint" dir="ltr" th:text="${req.assetTag}"></span></td>
+                <td th:text="${req.dueDate}">—</td>
+                <td th:switch="${req.status}">
+                    <span th:case="'PENDING'">معلّق</span>
+                    <span th:case="'APPROVED'">معتمد</span>
+                    <span th:case="'REJECTED'">مرفوض</span>
+                    <span th:case="'CANCELLED'">ملغى</span>
+                    <span th:case="*" th:text="${req.status}">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- إعاراتي النشطة — للمستعير (FR-032) -->
+    <section th:if="${dash.showMyBorrowings}">
+        <h2>إعاراتي النشطة</h2>
+        <p th:if="${dash.myOverdueCount > 0}" class="error" role="alert">
+            لديك <span th:text="${dash.myOverdueCount}">0</span> إعارة متأخرة عن موعد الإرجاع — أعدها فوراً.
+        </p>
+        <p th:if="${dash.myBorrowings.isEmpty()}" class="hint">لا توجد إعارات نشطة لديك.</p>
+        <table th:if="${!dash.myBorrowings.isEmpty()}" class="table">
+            <thead><tr><th>الأصل</th><th>موعد الإرجاع</th><th>الحالة</th></tr></thead>
+            <tbody>
+            <tr th:each="rec : ${dash.myBorrowings}">
+                <td><a th:href="@{/assets/{id}(id=${rec.assetId})}" th:text="${rec.assetName}">الأصل</a>
+                    <span class="hint" dir="ltr" th:text="${rec.assetTag}"></span></td>
+                <td th:text="${rec.dueAt}">—</td>
+                <td th:text="${rec.overdue} ? 'متأخر' : 'نشط'">نشط</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- صيانتي المسندة — للفني (FR-037) -->
+    <section th:if="${dash.showAssignedMaintenance}">
+        <h2>طلبات الصيانة المسندة إليّ</h2>
+        <p th:if="${dash.assignedMaintenance.isEmpty()}" class="hint">لا توجد طلبات صيانة مسندة إليك حالياً.</p>
+        <table th:if="${!dash.assignedMaintenance.isEmpty()}" class="table">
+            <thead><tr><th>الطلب</th><th>الأصل</th><th>الحالة</th><th>الأولوية</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${dash.assignedMaintenance}">
+                <td><a th:href="@{/maintenance/{id}(id=${m.id})}" th:text="${m.title}">—</a></td>
+                <td><a th:href="@{/assets/{id}(id=${m.assetId})}" th:text="${m.assetName}">الأصل</a>
+                    <span class="hint" dir="ltr" th:text="${m.assetTag}"></span></td>
+                <td th:switch="${m.status}">
+                    <span th:case="'OPEN'">مفتوح</span>
+                    <span th:case="'ASSIGNED'">مسند</span>
+                    <span th:case="'IN_PROGRESS'">قيد التنفيذ</span>
+                    <span th:case="*" th:text="${m.status}">—</span>
+                </td>
+                <td th:text="${m.priority}">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ملخص الصيانة والتأخر -->
+    <section th:if="${dash.showOpenMaintenance or dash.showOverdue}">
+        <h2>ملخص التشغيل</h2>
+        <div class="cards">
+            <div class="card" th:if="${dash.showOpenMaintenance}">
+                <span class="card-num" th:text="${dash.openMaintenanceCount}">0</span>
+                <span class="card-label">بلاغات صيانة مفتوحة</span>
+            </div>
+            <div class="card" th:if="${dash.showOverdue}">
+                <span class="card-num" th:text="${dash.overdueCount}">0</span>
+                <span class="card-label">إعارات متأخرة</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- أحدث الأنشطة — لمن يملك عرض سجل التدقيق (FR-038) -->
+    <section th:if="${dash.showRecentActivity}">
+        <h2>أحدث الأنشطة</h2>
+        <p th:if="${dash.recentActivity.isEmpty()}" class="hint">لا توجد أنشطة مسجلة بعد.</p>
+        <table th:if="${!dash.recentActivity.isEmpty()}" class="table">
+            <thead><tr><th>المنفذ</th><th>العملية</th><th>التفاصيل</th><th>التاريخ</th></tr></thead>
+            <tbody>
+            <tr th:each="act : ${dash.recentActivity}">
+                <td th:text="${act.actorName}">—</td>
+                <td th:text="${act.action}">—</td>
+                <td th:text="${act.description}">—</td>
+                <td th:text="${act.createdAt}">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

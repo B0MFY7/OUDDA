@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المستخدمون — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <div class="page-head">
+        <h1>المستخدمون</h1>
+        <a class="btn btn-primary" th:href="@{/admin/users/new}" sec:authorize="hasAuthority('ACCOUNT_CREATE')">+ مستخدم جديد</a>
+    </div>
+    <p th:if="${users.isEmpty()}" class="hint">لا يوجد مستخدمون بعد.</p>
+    <table th:if="${!users.isEmpty()}" class="table">
+        <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الأدوار</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.name}">—</td>
+            <td dir="ltr" th:text="${u.email}">—</td>
+            <td th:switch="${u.accountStatus}">
+                <span th:case="'ACTIVE'">نشط</span>
+                <span th:case="'INACTIVE'">غير نشط</span>
+                <span th:case="'SUSPENDED'">موقوف مؤقتاً</span>
+                <span th:case="'LOCKED'">مقفل</span>
+                <span th:case="'PENDING_ACTIVATION'">بانتظار التفعيل</span>
+                <span th:case="*" th:text="${u.accountStatus}">—</span>
+            </td>
+            <td><span th:each="r, iter : ${u.roles}" th:text="${r.name} + (${iter.last} ? '' : '، ')">—</span></td>
+            <td><a th:href="@{/admin/users/{id}(id=${u.id})}">عرض</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جرد جديد — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/inventories}">الجرد</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>عملية جرد جديدة</h1>
+    <p class="hint">المتوقَّع = الأصول غير المتقاعدة في الموقع المحدد (أو كل المواقع إن لم تحدّد موقعاً).</p>
+    <form th:action="@{/inventories}" method="post" class="form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>اسم العملية <input type="text" name="name" required maxlength="255" placeholder="مثال: جرد مخزن المختبرات — ديسمبر 2026"></label>
+        <label>الموقع (اختياري — فارغ = كل المواقع)
+            <select name="locationId">
+                <option value="">كل المواقع</option>
+                <option th:each="loc : ${locations}" th:value="${loc.id}" th:text="${loc.name}">الموقع</option>
+            </select>
+        </label>
+        <label>تاريخ البدء <input type="date" name="startDate"></label>
+        <label>تاريخ الانتهاء <input type="date" name="endDate"></label>
+        <label>ملاحظات <textarea name="notes" rows="3"></textarea></label>
+        <button type="submit" class="btn btn-primary">إنشاء عملية الجرد</button>
+        <a class="btn btn-ghost" th:href="@{/inventories}">إلغاء</a>
+    </form>
+</main>
+</body>
+</html>

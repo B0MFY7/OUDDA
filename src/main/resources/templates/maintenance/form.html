@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بلاغ عطل جديد — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>بلاغ عطل جديد</h1>
+    <form th:action="@{/maintenance}" method="post" th:object="${form}" class="form">
+        <label for="assetId">الأصل</label>
+        <select id="assetId" th:field="*{assetId}" required>
+            <option th:each="a : ${assets}" th:value="${a.id}" th:text="${a.name + ' — ' + a.assetTag}">الأصل</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('assetId')}" th:errors="*{assetId}"></p>
+        <label for="title">عنوان البلاغ</label>
+        <input id="title" th:field="*{title}" required>
+        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        <label for="description">وصف العطل</label>
+        <textarea id="description" th:field="*{description}" required></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+        <label for="issueType">نوع المشكلة</label>
+        <input id="issueType" th:field="*{issueType}" placeholder="مثال: كهربائي، ميكانيكي، برمجي">
+        <label for="priority">الأولوية</label>
+        <select id="priority" th:field="*{priority}">
+            <option value="LOW">منخفضة</option>
+            <option value="MEDIUM">متوسطة</option>
+            <option value="HIGH">عالية</option>
+            <option value="URGENT">عاجلة</option>
+        </select>
+        <button type="submit" class="btn btn-primary">تسجيل البلاغ</button>
+    </form>
+    <p><a th:href="@{/maintenance}">← عودة إلى طلبات الصيانة</a></p>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

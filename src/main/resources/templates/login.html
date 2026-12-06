@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="login-wrap">
+    <div class="login-card">
+        <h1>عُدّة <span>OUDDA</span></h1>
+        <p class="subtitle">نظام إدارة الأصول والمعدات وتتبعها</p>
+        <p th:if="${param.error}" class="error" role="alert">بيانات الدخول غير صحيحة — تحقق وحاول مجدداً.</p>
+        <p th:if="${param.logout}" class="notice">تم تسجيل الخروج بنجاح.</p>
+        <form th:action="@{/login}" method="post">
+            <label for="username">البريد الإلكتروني</label>
+            <input id="username" name="username" type="email" required autocomplete="username" dir="ltr">
+            <label for="password">كلمة المرور</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <button type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلبات الاستعارة — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <div class="page-head">
+        <h1>طلبات الاستعارة</h1>
+        <a class="btn btn-primary" th:href="@{/borrowings/new}" sec:authorize="hasAuthority('BORROWING_CREATE')">+ طلب استعارة جديد</a>
+    </div>
+    <form th:action="@{/borrowings}" method="get" class="inline-form">
+        <label for="status">الحالة</label>
+        <select id="status" name="status" onchange="this.form.submit()">
+            <option value="">الكل</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == selectedStatus}">PENDING</option>
+        </select>
+    </form>
+    <p th:if="${requests.isEmpty()}" class="hint">لا توجد طلبات استعارة بعد.</p>
+    <table th:if="${!requests.isEmpty()}" class="table">
+        <thead><tr><th>الأصل</th><th>المستعير</th><th>الاستلام</th><th>موعد الإرجاع</th><th>الحالة</th></tr></thead>
+        <tbody>
+        <tr th:each="req : ${requests}">
+            <td><a th:href="@{/borrowings/{id}(id=${req.id})}" th:text="${req.asset.name}">الأصل</a>
+                <span class="hint" dir="ltr" th:text="${req.asset.assetTag}"></span></td>
+            <td th:text="${req.requester.name}">—</td>
+            <td th:text="${req.startDate}">—</td>
+            <td th:text="${req.dueDate}">—</td>
+            <td th:text="${req.statusLabel}">—</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

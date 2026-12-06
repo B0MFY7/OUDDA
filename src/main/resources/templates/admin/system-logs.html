@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجلات النظام — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/backup}" sec:authorize="hasAuthority('SYSTEMBACKUPMANAGE')">النسخ الاحتياطي</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>سجلات النظام</h1>
+    <p>
+        <a th:href="@{/admin/system-logs?filter=all}">الكل</a> ·
+        <a th:href="@{/admin/system-logs?filter=security}">الأحداث الأمنية فقط (دخول ناجح/فاشل)</a>
+    </p>
+    <table class="table" th:if="${logs != null and not #lists.isEmpty(logs.content)}">
+        <thead><tr><th>التاريخ</th><th>الإجراء</th><th>الوصف</th><th>النتيجة</th></tr></thead>
+        <tbody>
+        <tr th:each="log : ${logs.content}">
+            <td th:text="${log.createdAt}">—</td>
+            <td th:text="${log.action}">—</td>
+            <td th:text="${log.description}">—</td>
+            <td th:text="${log.result}">—</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${logs == null or #lists.isEmpty(logs.content)}" class="hint">لا سجلات في هذا العرض.</p>
+</main>
+</body>
+</html>

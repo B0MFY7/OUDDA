@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة أصل — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>إضافة أصل</h1>
+    <form th:action="@{/assets}" th:object="${asset}" method="post" class="form">
+        <p th:if="${#fields.hasErrors('*')}" class="error" role="alert">تحقق من الحقول المطلوبة أدناه.</p>
+        <label for="assetTag">المعرف الفريد *</label>
+        <input id="assetTag" th:field="*{assetTag}" dir="ltr" required>
+        <span class="field-error" th:if="${#fields.hasErrors('assetTag')}" th:errors="*{assetTag}"></span>
+
+        <label for="name">اسم الأصل *</label>
+        <input id="name" th:field="*{name}" required>
+        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+
+        <label for="serialNumber">الرقم التسلسلي</label>
+        <input id="serialNumber" th:field="*{serialNumber}" dir="ltr">
+
+        <label for="category">التصنيف *</label>
+        <select id="category" th:field="*{category}" required>
+            <option value="">— اختر التصنيف —</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+        <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+
+        <label for="location">الموقع</label>
+        <select id="location" th:field="*{location}">
+            <option value="">— بلا موقع —</option>
+            <option th:each="l : ${locations}" th:value="${l.id}" th:text="${l.name}"></option>
+        </select>
+
+        <label for="manufacturer">الشركة المصنعة</label>
+        <input id="manufacturer" th:field="*{manufacturer}">
+
+        <label for="model">الطراز</label>
+        <input id="model" th:field="*{model}">
+
+        <label for="purchaseCost">قيمة الشراء</label>
+        <input id="purchaseCost" th:field="*{purchaseCost}" type="number" step="0.01" min="0" dir="ltr">
+
+        <label for="description">الوصف</label>
+        <textarea id="description" th:field="*{description}" rows="3"></textarea>
+
+        <button type="submit" class="btn btn-primary">حفظ الأصل</button>
+        <a class="btn btn-ghost" th:href="@{/assets}">إلغاء</a>
+    </form>
+</main>
+<footer class="footer">
+    <p>عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها</p>
+</footer>
+</body>
+</html>

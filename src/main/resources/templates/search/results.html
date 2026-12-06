@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحث — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/account/password}">تغيير كلمة المرور</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>البحث العام</h1>
+    <p class="subtitle">ابحث في الأصول والطلبات والبلاغات والمستخدمين — تظهر النتائج حسب صلاحياتك فقط.</p>
+
+    <!-- نموذج البحث الموحد (FR-216) — حد أدنى حرفان -->
+    <form th:action="@{/search}" method="get" class="form" role="search">
+        <div class="form-row">
+            <label for="q">كلمة البحث</label>
+            <input id="q" name="q" type="search" th:value="${q}" minlength="2" required
+                   placeholder="اسم أصل، رقم طلب، اسم مستخدم…">
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">بحث</button>
+            <a class="btn btn-ghost" th:href="@{/dashboard}">العودة للوحة التحكم</a>
+        </div>
+    </form>
+
+    <div th:if="${q != null and !#strings.isEmpty(q)}">
+        <!-- استعلام قصير -->
+        <p th:if="${#strings.length(q) < 2}" class="hint">
+            اكتب حرفين على الأقل للبحث.
+        </p>
+        <!-- لا نتائج -->
+        <p th:if="${#strings.length(q) >= 2 and results.empty}" class="hint">
+            لا توجد نتائج مطابقة لـ «<span th:text="${q}"></span>» ضمن صلاحياتك.
+        </p>
+
+        <div th:if="${#strings.length(q) >= 2 and !results.empty}">
+            <p class="hint">
+                <span th:text="${results.total()}">0</span> نتيجة لـ
+                «<span th:text="${q}"></span>» — بحد أقصى 10 نتائج في كل مجموعة.
+            </p>
+
+            <!-- الأصول (FR-217) -->
+            <section th:if="${!results.assets.empty}">
+                <h2>الأصول</h2>
+                <ul class="list">
+                    <li th:each="hit : ${results.assets}">
+                        <a th:href="@{${hit.url}}" th:text="${hit.title}">اسم الأصل</a>
+                        <span class="hint" th:text="${hit.subtitle}"></span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- المستخدمون (FR-218) -->
+            <section th:if="${!results.users.empty}">
+                <h2>المستخدمون</h2>
+                <ul class="list">
+                    <li th:each="hit : ${results.users}">
+                        <a th:href="@{${hit.url}}" th:text="${hit.title}">اسم المستخدم</a>
+                        <span class="hint" th:text="${hit.subtitle}"></span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- طلبات الاستعارة (FR-219) -->
+            <section th:if="${!results.borrowingRequests.empty}">
+                <h2>طلبات الاستعارة</h2>
+                <ul class="list">
+                    <li th:each="hit : ${results.borrowingRequests}">
+                        <a th:href="@{${hit.url}}" th:text="${hit.title}">طلب استعارة</a>
+                        <span class="hint" th:text="${hit.subtitle}"></span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- طلبات الصيانة (FR-219) -->
+            <section th:if="${!results.maintenanceRequests.empty}">
+                <h2>طلبات الصيانة</h2>
+                <ul class="list">
+                    <li th:each="hit : ${results.maintenanceRequests}">
+                        <a th:href="@{${hit.url}}" th:text="${hit.title}">بلاغ صيانة</a>
+                        <span class="hint" th:text="${hit.subtitle}"></span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- السجل التاريخي (FR-220) -->
+            <section th:if="${!results.history.empty}">
+                <h2>السجل التاريخي للأصول</h2>
+                <ul class="list">
+                    <li th:each="hit : ${results.history}">
+                        <a th:if="${hit.url != null}" th:href="@{${hit.url}}" th:text="${hit.title}">نوع الحدث</a>
+                        <span th:if="${hit.url == null}" th:text="${hit.title}">نوع الحدث</span>
+                        <span class="hint" th:text="${hit.subtitle}"></span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- سجل الأنشطة (FR-220) -->
+            <section th:if="${!results.activity.empty}">
+                <h2>سجل الأنشطة</h2>
+                <ul class="list">
+                    <li th:each="hit : ${results.activity}">
+                        <span th:text="${hit.title}">الإجراء</span>
+                        <span class="hint" th:text="${hit.subtitle}"></span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

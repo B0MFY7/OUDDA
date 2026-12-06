@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجرد — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/inspections}" sec:authorize="hasAuthority('INSPECTION_VIEW')">الفحص</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}" sec:authorize="hasAuthority('REPORTDASHBOARDVIEW')">التقارير</a>
+        <a th:href="@{/notifications}" sec:authorize="hasAuthority('NOTIFICATION_VIEW')">الإشعارات</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasAuthority('ACCOUNT_VIEW')">المستخدمون</a>
+        <a th:href="@{/admin/roles}" sec:authorize="hasAuthority('ROLE_VIEW')">الأدوار</a>
+        <a th:href="@{/admin/audit}" sec:authorize="hasAuthority('AUDITLOGVIEW')">التدقيق</a>
+        <a th:href="@{/admin/settings}" sec:authorize="hasAuthority('SYSTEMSETTINGSVIEW')">الإعدادات</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>عمليات الجرد</h1>
+    <p><a class="btn btn-primary" th:href="@{/inventories/new}"
+          sec:authorize="hasAuthority('ASSET_TRANSFER')">جرد جديد</a>
+       <a class="btn btn-primary" th:href="@{/inventories/new}"
+          sec:authorize="hasAuthority('ASSET_UPDATE')">جرد جديد</a></p>
+    <table class="table" th:if="${not #lists.isEmpty(inventories)}">
+        <thead><tr><th>الاسم</th><th>الموقع</th><th>المسؤول</th><th>الفترة</th><th>الحالة</th><th>النتائج</th></tr></thead>
+        <tbody>
+        <tr th:each="inv : ${inventories}">
+            <td><a th:href="@{'/inventories/' + ${inv.id}}" th:text="${inv.name}">الجرد</a></td>
+            <td th:text="${inv.location != null ? inv.location.name : 'كل المواقع'}">—</td>
+            <td th:text="${inv.responsible != null ? inv.responsible.name : '—'}">—</td>
+            <td><span th:text="${inv.startDate}">—</span> — <span th:text="${inv.endDate}">—</span></td>
+            <td th:text="${T(com.oudda.service.InventoryService).statusLabel(inv.status)}">—</td>
+            <td th:text="${inv.results}">—</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(inventories)}" class="hint">لا توجد عمليات جرد بعد.</p>
+</main>
+</body>
+</html>

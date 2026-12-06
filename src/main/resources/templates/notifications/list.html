@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإشعارات — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/borrowings}" sec:authorize="hasAuthority('BORROWING_VIEW')">الاستعارة</a>
+        <a th:href="@{/maintenance}" sec:authorize="hasAuthority('MAINTENANCE_VIEW')">الصيانة</a>
+        <a th:href="@{/notifications}">الإشعارات</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${notice}" class="notice" th:text="${notice}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>مركز الإشعارات</h1>
+    <p>لديك <strong th:text="${unread}">0</strong> إشعار غير مقروء.</p>
+    <form th:action="@{/notifications/read-all}" method="post" class="inline-form" th:if="${unread > 0}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="btn btn-ghost">تعليم الكل كمقروء</button>
+    </form>
+    <table class="table" th:if="${not #lists.isEmpty(notifications)}">
+        <thead><tr><th>العنوان</th><th>المحتوى</th><th>النوع</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="n : ${notifications}">
+            <td th:text="${n.title}">—</td>
+            <td th:text="${n.message}">—</td>
+            <td th:text="${typeLabels.get(n.type)}">—</td>
+            <td th:text="${n.createdAt}">—</td>
+            <td th:text="${n.read ? 'مقروء' : 'غير مقروء'}">—</td>
+            <td>
+                <form th:if="${!n.read}" th:action="@{'/notifications/' + ${n.id} + '/read'}" method="post" class="inline-form">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="btn btn-ghost">تعليم كمقروء</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(notifications)}" class="hint">لا إشعارات بعد.</p>
+    <section>
+        <h2>تفضيلاتي (FR-181)</h2>
+        <p class="hint">أوقف نوعاً لا تريد إشعاراته — التفضيل يخصك وحدك.</p>
+        <table class="table">
+            <thead><tr><th>النوع</th><th>مفعّل عموماً</th><th>يصلك</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="entry : ${preferences}">
+                <td th:text="${typeLabels.get(entry.key)}">—</td>
+                <td th:text="${typeStatus.get(entry.key) ? 'نعم' : 'موقوف من الإدارة'}">—</td>
+                <td th:text="${entry.value ? 'نعم' : 'مكتوم'}">—</td>
+                <td>
+                    <form th:action="@{/notifications/preferences}" method="post" class="inline-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input type="hidden" name="type" th:value="${entry.key}">
+                        <input type="hidden" name="enabled" th:value="${!entry.value}">
+                        <button type="submit" class="btn btn-ghost" th:text="${entry.value ? 'كتم' : 'تفعيل'}">كتم</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section sec:authorize="hasAuthority('NOTIFICATION_MANAGE')">
+        <h2>إدارة أنواع الإشعارات (للمدير)</h2>
+        <table class="table">
+            <thead><tr><th>النوع</th><th>الحالة العامة</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="entry : ${typeStatus}">
+                <td th:text="${typeLabels.get(entry.key)}">—</td>
+                <td th:text="${entry.value ? 'مفعّل' : 'موقوف'}">—</td>
+                <td>
+                    <form th:action="@{/notifications/types}" method="post" class="inline-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input type="hidden" name="type" th:value="${entry.key}">
+                        <input type="hidden" name="enabled" th:value="${!entry.value}">
+                        <button type="submit" class="btn btn-ghost" th:text="${entry.value ? 'إيقاف للجميع' : 'تفعيل للجميع'}">إيقاف</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

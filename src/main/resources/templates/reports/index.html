@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/search}">بحث</a>
+        <a th:href="@{/assets}" sec:authorize="hasAuthority('ASSET_VIEW')">الأصول</a>
+        <a th:href="@{/inventories}" sec:authorize="hasAuthority('ASSET_VIEW')">الجرد</a>
+        <a th:href="@{/reports}">التقارير</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <h1>التقارير والإحصائيات</h1>
+    <p class="hint">التقارير التسعة من §3.17 — كل تقرير يُعرض ويُصدَّر PDF/Excel/CSV حسب صلاحيتك.</p>
+    <ul>
+        <li th:each="key : ${reportKeys}">
+            <a th:href="@{'/reports/' + ${key}}" th:text="${reportTitles.get(key)}">التقرير</a>
+            <span sec:authorize="hasAuthority('REPORT_EXPORT')">
+                · <a th:href="@{'/reports/' + ${key} + '/export?format=csv'}">CSV</a>
+                · <a th:href="@{'/reports/' + ${key} + '/export?format=xlsx'}">Excel</a>
+                · <a th:href="@{'/reports/' + ${key} + '/export?format=pdf'}">PDF</a>
+            </span>
+        </li>
+    </ul>
+    <section>
+        <h2>تقرير دورة حياة أصل</h2>
+        <form th:action="@{/reports/asset-lifecycle}" method="get" class="form">
+            <label>معرف الأصل (رقم السجل)
+                <input type="number" name="assetId" required min="1" placeholder="مثال: 1">
+            </label>
+            <button type="submit" class="btn btn-primary">عرض التقرير</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

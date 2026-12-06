@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل التدقيق — عُدّة</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}">عُدّة <span>OUDDA</span></a>
+    <nav class="mainnav">
+        <a th:href="@{/dashboard}">لوحة التحكم</a>
+        <a th:href="@{/admin/audit/report}" sec:authorize="hasAuthority('AUDITREPORTVIEW')">تقرير التدقيق</a>
+        <a th:href="@{/admin/system-logs}" sec:authorize="hasAuthority('SYSTEMLOGVIEW')">سجلات النظام</a>
+    </nav>
+    <div class="userbox">
+        <span sec:authentication="name">المستخدم</span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost">تسجيل الخروج</button>
+        </form>
+    </div>
+</header>
+<main class="container">
+    <h1>سجل الأنشطة والتدقيق</h1>
+    <p class="hint">سجل إلحاقي بلا تعديل ولا حذف (FR-190) — المراجع يضيف ملاحظاته من صفحة التفاصيل.</p>
+    <form th:action="@{/admin/audit}" method="get" class="search-box" role="search">
+        <label class="sr-only" for="q">بحث في التدقيق</label>
+        <input id="q" name="q" type="search" th:value="${q}" placeholder="ابحث بإجراء أو وصف أو نوع كيان…">
+        <button type="submit" class="btn btn-primary">بحث</button>
+    </form>
+    <table class="table" th:if="${logs != null and not #lists.isEmpty(logs.content)}">
+        <thead><tr><th>التاريخ</th><th>المنفذ</th><th>الإجراء</th><th>الكيان</th><th>الوصف</th><th>النتيجة</th></tr></thead>
+        <tbody>
+        <tr th:each="log : ${logs.content}">
+            <td th:text="${log.createdAt}">—</td>
+            <td th:text="${log.user != null ? log.user.name : '—'}">—</td>
+            <td><a th:href="@{'/admin/audit/' + ${log.id}}" th:text="${log.action}">—</a></td>
+            <td><span th:text="${log.entityType}">—</span> <span th:text="${log.entityId}">—</span></td>
+            <td th:text="${log.description}">—</td>
+            <td th:text="${log.result}">—</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${logs == null or #lists.isEmpty(logs.content)}" class="hint">لا سجلات مطابقة.</p>
+    <p>
+        <a th:if="${logs != null and logs.hasPrevious()}" th:href="@{/admin/audit(page=${logs.number - 1}, q=${q})}">السابق</a>
+        <a th:if="${logs != null and logs.hasNext()}" th:href="@{/admin/audit(page=${logs.number + 1}, q=${q})}">التالي</a>
+    </p>
+</main>
+</body>
+</html>
