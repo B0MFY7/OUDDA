@@ -16,16 +16,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * ترحيل V3 — الدفعة 6: يُنفَّذ حرفياً على قاعدة H2 منفصلة بوضع
- * PostgreSQL (على غرار V2MigrationTest) — يثبت أن كل جملة في V3
+ * MySQL (على غرار V2MigrationTest) — يثبت أن كل جملة في V3
  * صالحة تنفيذياً وأن جدول ملاحظات التدقيق وأعمدته تُنشأ فعلاً.
- * لا يغني عن تشغيل Flyway على Postgres حياً — ذلك يحتاج اتصالاً
+ * لا يغني عن تشغيل Flyway على MySQL حياً — ذلك يحتاج اتصالاً
  * حياً لم يُطلب.
  */
 class V3MigrationTest {
 
     @Test
-    void v3MigrationExecutesOnPostgresModeH2() throws Exception {
-        String url = "jdbc:h2:mem:v3check;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
+    void v3MigrationExecutesOnMysqlModeH2() throws Exception {
+        String url = "jdbc:h2:mem:v3check;DB_CLOSE_DELAY=-1;MODE=MySQL";
         try (Connection connection = DriverManager.getConnection(url, "sa", "");
              Statement statement = connection.createStatement()) {
             statement.execute("CREATE TABLE users (id BIGINT PRIMARY KEY)");

@@ -1,17 +1,18 @@
 # عُدّة (OUDDA) — نظام إدارة الأصول والمعدات وتتبعها
-# إعادة بناء بلغة Java — Spring Boot 3.3 + Thymeleaf + Spring Data JPA + Spring Security + PostgreSQL
+# إعادة بناء بلغة Java — Spring Boot 3.3 + Thymeleaf + Spring Data JPA + Spring Security + MySQL
+# نسخة MySQL من المشروع الأصلي (PostgreSQL/Supabase) — الفروق كلها في طبقة قاعدة البيانات فقط، انظر MYSQL-NOTES.md
 # المرجع الملزم: SRS حزمة Zeref Tools 17 نوفمبر 2026 (NFR-078 لغة Java، NFR-068 بيئة Java Web)
 # الخطة الكاملة: ../PLAN.md — اقرأها قبل أي تعديل.
 
 ## التشغيل محلياً
 
 ```bash
-# متطلبات: Java 21 + Maven 3.9
+# متطلبات: Java 21 + Maven 3.9 + خادم MySQL 8.0.16+ يعمل محلياً (أو على أي مضيف)
 # 1) انسخ الإعدادات (بلا أسرار حقيقية إطلاقاً في الملفات):
 cp .env.example .env   # ثم املأ القيم من متغيرات بيئتك أنت
-export DB_URL='jdbc:postgresql://db.<ref>.supabase.co:5432/postgres'
-export DB_USERNAME='postgres'
-export DB_PASSWORD='...'   # من مدير كلمات السر — لا تُكتب في أي ملف
+export DB_URL='jdbc:mysql://localhost:3306/oudda?createDatabaseIfNotExist=true&serverTimezone=Asia/Aden'
+export DB_USERNAME='root'
+export DB_PASSWORD='YOUR_MYSQL_PASSWORD'
 
 # 2) البناء والاختبار (الاختبارات على H2 في الذاكرة — بلا اتصال حي):
 mvn -q clean test

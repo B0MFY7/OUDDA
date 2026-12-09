@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- OUDDA — نظام إدارة الأصول والمعدات (عُدّة) — إعادة بناء بلغة Java
      المرجع الملزم: SRS حزمة Zeref Tools 17 نوفمبر 2026 (NFR-078 لغة Java، NFR-068 بيئة Java Web)
-     المكدس: Spring Boot 3.3 + Thymeleaf (عربية RTL) + Spring Data JPA + Spring Security + PostgreSQL
+     المكدس: Spring Boot 3.3 + Thymeleaf (عربية RTL) + Spring Data JPA + Spring Security + MySQL
      القرار الموثق: البناء بـJava بقرار لوفي سان 2026-12-05؛ عمل Laravel مرجع فقط. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -41,14 +41,14 @@
             <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
 
-        <!-- بيانات: JPA + PostgreSQL + ترحيلات Flyway -->
+        <!-- بيانات: JPA + MySQL + ترحيلات Flyway -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
         <dependency>
@@ -57,7 +57,7 @@
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-database-postgresql</artifactId>
+            <artifactId>flyway-mysql</artifactId>
             <scope>runtime</scope>
         </dependency>
 

@@ -16,18 +16,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * ترحيل V2 (الدفعة 2): يُنفَّذ حرفياً على قاعدة H2 منفصلة بوضع
- * PostgreSQL — لأن اختبارات Spring تستخدم ddl-auto=create-drop
+ * MySQL — لأن اختبارات Spring تستخدم ddl-auto=create-drop
  * مع تعطيل Flyway، فلا يتحقق من ملف الترحيل أي اختبار آخر.
  * يثبت هذا الاختبار أن كل جملة في V2 صالحة تنفيذياً وأن الجدول
  * والأعمدة الجديدة تُنشأ فعلاً (جدول borrowing_extensions + أعمدة
- * الفحص والمراجعة). لا يغني عن تشغيل Flyway على Postgres حياً —
+ * الفحص والمراجعة). لا يغني عن تشغيل Flyway على MySQL حياً —
  * ذلك يحتاج اتصالاً حياً لم يُطلب.
  */
 class V2MigrationTest {
 
     @Test
-    void v2MigrationExecutesOnPostgresModeH2() throws Exception {
-        String url = "jdbc:h2:mem:v2check;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
+    void v2MigrationExecutesOnMysqlModeH2() throws Exception {
+        String url = "jdbc:h2:mem:v2check;DB_CLOSE_DELAY=-1;MODE=MySQL";
         try (Connection connection = DriverManager.getConnection(url, "sa", "");
              Statement statement = connection.createStatement()) {
             // حد أدنى من الجداول التي يشير إليها V2 بمفاتيح خارجية.
