@@ -1,3 +1,4 @@
+-- نسخة MySQL: CREATE INDEX بلا IF NOT EXISTS.
 -- ============================================================
 -- ترحيل V3 — الدفعة 6: ملاحظات التدقيق (AUDITNOTECREATE)
 -- ============================================================
@@ -18,6 +19,6 @@ CREATE TABLE IF NOT EXISTS audit_notes (
     updated_at TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_audit_notes_log ON audit_notes (activity_log_id);
-CREATE INDEX IF NOT EXISTS idx_audit_notes_entity ON audit_notes (entity_type, entity_id);
-CREATE INDEX IF NOT EXISTS idx_audit_notes_author ON audit_notes (author_id);
+CREATE INDEX idx_audit_notes_log ON audit_notes (activity_log_id);
+CREATE INDEX idx_audit_notes_entity ON audit_notes (entity_type, entity_id);
+CREATE INDEX idx_audit_notes_author ON audit_notes (author_id);

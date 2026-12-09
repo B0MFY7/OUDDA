@@ -1,3 +1,4 @@
+-- نسخة MySQL: SET DEFAULT + DROP NOT NULL صارا MODIFY COLUMN ... DEFAULT CURRENT_TIMESTAMP.
 -- V5__fix_join_table_audit_defaults.sql
 -- Fix the live crash-loop (2026-12-06, Render deploy dep-dcao0159, "Deploy succeeded | Live"):
 -- Flyway V4 applied and Hibernate validation passed, but the app crashed on every
@@ -20,7 +21,5 @@
 -- schema that already has defaults (both ALTERs are idempotent in effect).
 -- The same defect would hit role_user next (bootstrap assigns the super-admin
 -- role via the User.roles collection), so both tables are fixed here.
-ALTER TABLE permission_role ALTER COLUMN created_at SET DEFAULT NOW();
-ALTER TABLE permission_role ALTER COLUMN created_at DROP NOT NULL;
-ALTER TABLE role_user ALTER COLUMN created_at SET DEFAULT NOW();
-ALTER TABLE role_user ALTER COLUMN created_at DROP NOT NULL;
+ALTER TABLE permission_role MODIFY COLUMN created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE role_user MODIFY COLUMN created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP;

@@ -1,3 +1,4 @@
+-- نسخة MySQL: ADD COLUMN IF NOT EXISTS صارت ADD COLUMN (لا تدعمها MySQL) — آمنة على قاعدة جديدة يبنيها Flyway من V1.
 -- ============================================================
 -- OUDDA — الترحيل V2 (الدفعة 2: إكمال تدفقات الإعارة والفحص والصيانة)
 -- المرجع: SRS §3.9–§3.13 (FR-086…FR-154) — نص SRS الكامل doc-90p.txt
@@ -37,31 +38,31 @@ CREATE TABLE IF NOT EXISTS borrowing_extensions (
 );
 
 ALTER TABLE asset_inspections
-    ADD COLUMN IF NOT EXISTS result VARCHAR(30)
+    ADD COLUMN result VARCHAR(30)
         CHECK (result IN ('GOOD', 'GOOD_WITH_NOTES', 'NEEDS_MAINTENANCE', 'NOT_SUITABLE', 'NEEDS_FURTHER_INSPECTION'));
 
 ALTER TABLE asset_inspections
-    ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'DRAFT'
+    ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'DRAFT'
         CHECK (status IN ('DRAFT', 'SUBMITTED', 'REVIEWED'));
 
 ALTER TABLE asset_inspections
-    ADD COLUMN IF NOT EXISTS reviewed_by BIGINT REFERENCES users (id);
+    ADD COLUMN reviewed_by BIGINT REFERENCES users (id);
 
 ALTER TABLE asset_inspections
-    ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;
+    ADD COLUMN reviewed_at TIMESTAMP;
 
 ALTER TABLE asset_inspections
-    ADD COLUMN IF NOT EXISTS review_notes TEXT;
+    ADD COLUMN review_notes TEXT;
 
 ALTER TABLE maintenance_requests
-    ADD COLUMN IF NOT EXISTS reviewed_by BIGINT REFERENCES users (id);
+    ADD COLUMN reviewed_by BIGINT REFERENCES users (id);
 
 ALTER TABLE maintenance_requests
-    ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;
+    ADD COLUMN reviewed_at TIMESTAMP;
 
 ALTER TABLE maintenance_requests
-    ADD COLUMN IF NOT EXISTS review_notes TEXT;
+    ADD COLUMN review_notes TEXT;
 
 ALTER TABLE maintenance_requests
-    ADD COLUMN IF NOT EXISTS review_outcome VARCHAR(20)
+    ADD COLUMN review_outcome VARCHAR(20)
         CHECK (review_outcome IN ('APPROVED', 'REJECTED'));

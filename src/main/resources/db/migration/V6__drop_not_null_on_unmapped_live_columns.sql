@@ -29,49 +29,11 @@
 -- Verified before writing: every (table, column) below appears as NOT NULL with
 -- no default in the live information_schema dump of 2026-12-06 19:15, and every
 -- group-A column is absent from V1/V2/V3 and from all JPA entities.
-DO $$
-DECLARE
-    rec RECORD;
-BEGIN
-    FOR rec IN
-        -- (A) Unmapped Laravel leftovers — block inserts (18)
-        SELECT 'users' AS t, 'role_id' AS c UNION ALL
-        SELECT 'assets', 'asset_code' UNION ALL
-        SELECT 'asset_locations', 'code' UNION ALL
-        SELECT 'asset_inspections', 'inspector_id' UNION ALL
-        SELECT 'asset_inspections', 'inspection_date' UNION ALL
-        SELECT 'asset_history', 'action' UNION ALL
-        SELECT 'asset_history', 'action_date' UNION ALL
-        SELECT 'asset_inventories', 'title' UNION ALL
-        SELECT 'asset_inventories', 'inventory_date' UNION ALL
-        SELECT 'attachments', 'entity_type' UNION ALL
-        SELECT 'attachments', 'entity_id' UNION ALL
-        SELECT 'attachments', 'file_path' UNION ALL
-        SELECT 'borrowing_records', 'user_id' UNION ALL
-        SELECT 'borrowing_records', 'due_date' UNION ALL
-        SELECT 'borrowing_requests', 'required_from_date' UNION ALL
-        SELECT 'borrowing_requests', 'required_to_date' UNION ALL
-        SELECT 'maintenance_records', 'maintenance_date' UNION ALL
-        SELECT 'maintenance_requests', 'user_id' UNION ALL
-        -- (B) V1-nullable columns the live variant made NOT NULL (9)
-        SELECT 'users', 'username' UNION ALL
-        SELECT 'assets', 'location_id' UNION ALL
-        SELECT 'asset_inventory_items', 'asset_id' UNION ALL
-        SELECT 'borrowing_records', 'borrowed_at' UNION ALL
-        SELECT 'borrowing_requests', 'purpose' UNION ALL
-        SELECT 'maintenance_records', 'description' UNION ALL
-        SELECT 'maintenance_requests', 'title' UNION ALL
-        SELECT 'notifications', 'message' UNION ALL
-        SELECT 'notifications', 'type'
-    LOOP
-        IF EXISTS (
-            SELECT 1 FROM information_schema.columns
-            WHERE table_schema = 'public'
-              AND table_name = rec.t
-              AND column_name = rec.c
-              AND is_nullable = 'NO'
-        ) THEN
-            EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL', rec.t, rec.c);
-        END IF;
-    END LOOP;
-END $$;
+-- نسخة MySQL: هذا الترحيل متعمَّد بلا أي جملة تنفيذية.
+-- في نسخة PostgreSQL الأصلية كان كتلة DO تعالج 27 عموداً NOT NULL بلا
+-- افتراضي خلّفتها نسخة قاعدة حية بُنيت بنسخ ولصق (أعمدة Laravel قديمة
+-- + أعمدة جعلتها النسخة الحية NOT NULL خلاف V1). على مخطط MySQL جديد
+-- يبنيه Flyway من V1–V5 لا توجد تلك الأعمدة أصلاً، وأعمدة المجموعة (B)
+-- قابلة للفراغ أصلاً كما في V1 — فلا شيء لإصلاحه هنا. يُبقى الملف
+-- فارغاً عمداً ليبقى تسلسل Flyway ‏V1–V6‏ سليماً.
+-- (لا جمل SQL بعد هذا السطر.)
